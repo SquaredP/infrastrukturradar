@@ -10,7 +10,7 @@ export default {
   ebenen: [
     { id: 'regen', name: 'Regenradar', an: true, zoom: 0, src: ['dwd'], wms: WMS, layers: 'dwd:Niederschlagsradar', opt: { opacity: .6 }, neu: 300 },
     { id: 'warnungen', name: 'Unwetterwarnungen', an: true, zoom: 0, src: ['dwd'], wms: WMS, layers: 'dwd:Warnungen_Gemeinden_vereinigt', opt: { opacity: .45 }, neu: 300 },
-    { id: 'beben', name: 'Erdbeben (letzte 7 Tage)', eins: 'Erdbeben', viele: 'Erdbeben', an: true, zoom: 0, takt: 600, src: ['usgs'], max: 150, fest: true, etikettAb: 0,
+    { id: 'beben', name: 'Erdbeben (letzte 7 Tage)', eins: 'Erdbeben', viele: 'Erdbeben', an: true, zoom: 0, takt: 600, src: ['usgs'], max: 150, fest: true, etikettAb: 0, ohneZahl: true,
       async laden(c) {
         const j = await getJSON('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson', { signal: c.signal });
         return (j.features || []).filter(f => inBox(c.b, f.geometry.coordinates[1], f.geometry.coordinates[0])).map(f => { const p = f.properties, g = f.geometry.coordinates;

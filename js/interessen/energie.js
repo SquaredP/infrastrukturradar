@@ -40,6 +40,6 @@ export default {
     let sum = 0, ern = 0, top = ['', 0]; for (const [k, v] of arten) { const x = Math.max(0, v[i] || 0); sum += x; if (ERN.test(k)) ern += x; if (x > top[1]) top = [k, x]; }
     if (!sum) return [];
     const de = { 'Wind onshore': 'Wind an Land', 'Wind offshore': 'Wind auf See', Solar: 'Sonne', Biomass: 'Biomasse', 'Fossil gas': 'Erdgas', 'Fossil hard coal': 'Steinkohle', 'Fossil brown coal / lignite': 'Braunkohle', 'Hydro Run-of-River': 'Laufwasser' };
-    return [{ title: 'Strommix Deutschland', sub: 'Meiste Erzeugung: ' + (de[top[0]] || top[0]) + ' · Stand ' + hhmm(m.t[i] * 1000), rechts: nf(ern / sum * 100) + ' % erneuerbar', src: 'echarts' }];
+    return [{ title: 'Strommix Deutschland', sub: 'Meiste Erzeugung: ' + (de[top[0]] || top[0]) + ' · Stand ' + hhmm(m.t[i] * 1000) + (Date.now() / 1000 - m.t[i] > 10800 ? ' (veraltet, Quelle gerade gestört)' : ''), rechts: nf(ern / sum * 100) + ' % erneuerbar', src: 'echarts' }];
   }
 };

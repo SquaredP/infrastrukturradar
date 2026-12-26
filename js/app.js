@@ -107,17 +107,26 @@ async function lade(e, zwang) {
 function ladeAlle(zwang) { for (const e of E.values()) if (e.d.laden) lade(e, zwang); }
 
 /* ---------- Kachel- und Linienebenen ---------- */
+/* Wetterkarten des DWD: ein einziges Bild für den Ausschnitt statt vieler Kacheln, das schont den Dienst und lädt schneller */
+function wetterbild(e, versuch = 0) {
+  const g = map.getSize(), w = map.getBounds().pad(.25), crs = L.CRS.EPSG3857, a = crs.project(w.getSouthWest()), b = crs.project(w.getNorthEast()), k = 1024 / Math.max(g.x, g.y) / 1.5;
+  const u = e.d.wms + '?' + new URLSearchParams({ service: 'WMS', version: '1.3.0', request: 'GetMap', layers: e.d.layers, styles: '', crs: 'EPSG:3857', bbox: [a.x, a.y, b.x, b.y].map(Math.round).join(','), width: Math.round(g.x * 1.5 * Math.min(1, k)), height: Math.round(g.y * 1.5 * Math.min(1, k)), format: 'image/png', transparent: true, _t: Math.floor(Date.now() / 300000) });
+  const n = e.nr = (e.nr || 0) + 1, neu = L.imageOverlay(u, w, { ...e.d.opt, zIndex: 1, interactive: false }); e.sicht = w; e.neu = Date.now();
+  neu.on('load', () => { if (e.nr !== n) return neu.remove(); if (e.lay && e.lay !== neu) e.lay.remove(); e.lay = neu; e.at = Date.now(); e.err = null; malChips(); zeigeStatus(); });
+  neu.on('error', () => { neu.remove(); if (e.nr !== n) return; if (versuch < 2) setTimeout(() => { if (e.nr === n && aktiv(e)) wetterbild(e, versuch + 1); }, 4000 * (versuch + 1)); else { e.err = 'gerade nicht erreichbar'; malChips(); zeigeStatus(); } });
+  neu.addTo(map);
+}
 function flaechen() {
   for (const e of E.values()) {
     if (e.d.laden) continue;
     const an = aktiv(e) && nah(e);
-    if (an && !e.lay) {
-      const o = { pane: 'overlayPane', zIndex: 1, ...e.d.opt };
-      e.lay = e.d.wms ? L.tileLayer.wms(e.d.wms, { layers: e.d.layers, format: 'image/png', transparent: true, version: '1.3.0', tileSize: 512, className: 'regen', updateWhenIdle: true, ...o }) : L.tileLayer(e.d.kacheln, o);
-      e.lay.on('load', () => { e.at = Date.now(); e.err = null; malChips(); }).on('tileerror', () => { e.err = 'Kacheln nicht erreichbar'; });
-      e.lay.addTo(map); e.neu = Date.now();
-    } else if (!an && e.lay) { map.removeLayer(e.lay); e.lay = null; e.err = null; }
-    if (an && e.d.neu && Date.now() - e.neu > e.d.neu * 1000) { e.neu = Date.now(); e.lay.setParams({ _t: Math.floor(Date.now() / 1000) }); }
+    if (!an) { e.nr = (e.nr || 0) + 1; if (e.lay) e.lay.remove(); e.lay = e.sicht = null; e.err = null; continue; }
+    if (e.d.wms) { if (!e.sicht || !e.sicht.contains(map.getBounds()) || e.zoom !== map.getZoom() || Date.now() - e.neu > e.d.neu * 1000) { e.zoom = map.getZoom(); wetterbild(e); } continue; }
+    if (!e.lay) {
+      let gut = 0, schlecht = 0;
+      e.lay = L.tileLayer(e.d.kacheln, { pane: 'overlayPane', zIndex: 1, ...e.d.opt }).on('tileload', () => { gut++; }).on('tileerror', () => { schlecht++; })
+        .on('load', () => { e.at = Date.now(); e.err = schlecht > gut ? 'gerade nicht erreichbar' : null; gut = schlecht = 0; malChips(); zeigeStatus(); }).addTo(map);
+    }
   }
 }
 function maleLinien(e) {
@@ -268,11 +277,12 @@ function umkreis(k) {
       if (e.i !== i || !punkte(e) || !aktiv(e) || e.d.ohneListe) continue;
       if (e.err) hin.push(e.d.name + ': ' + e.err); if (!e.at && !e.err) laedt = true; if (!nah(e)) continue;
       const n = []; for (const x of e.items.values()) { const p = wo(x, t), d = p && dist(ref.ll, p); if (d <= Z.radius * 1000) n.push({ e, x, p, d }); }
-      if (n.length && !e.d.fest) satz.push([nf(n.length) + ' ' + (n.length === 1 ? e.d.eins : e.d.viele), e.d.vorrang || 0]); else if (n.length && /baustellen|meldungen/.test(e.d.id)) satz.push([nf(n.length) + ' ' + (n.length === 1 ? e.d.eins : e.d.viele), 0]);
+      const z = n.filter(a => !a.x.ruht).length;
+      if (z && !e.d.fest) satz.push([nf(z) + ' ' + (z === 1 ? e.d.eins : e.d.viele) + (z < n.length ? ' in Fahrt' : ''), e.d.vorrang || 0]); else if (n.length && /baustellen|meldungen/.test(e.d.id)) satz.push([nf(n.length) + ' ' + (n.length === 1 ? e.d.eins : e.d.viele), 0]);
       l.push(...n);
     }
-    /* Bewegtes und Warnungen zuerst, dann nach Entfernung */
-    l.sort((a, b) => (b.x.warn ? 1 : 0) - (a.x.warn ? 1 : 0) || (a.e.d.fest ? 1 : 0) - (b.e.d.fest ? 1 : 0) || (a.e.d.nachGroesse && a.e === b.e ? b.x.rang - a.x.rang : 0) || a.d - b.d);
+    /* Warnungen und Bewegtes zuerst, dann nach Entfernung */
+    l.sort((a, b) => (b.x.warn ? 1 : 0) - (a.x.warn ? 1 : 0) || (a.x.ruht ? 2 : 0) - (b.x.ruht ? 2 : 0) || (a.e.d.fest ? 1 : 0) - (b.e.d.fest ? 1 : 0) || (a.e.d.nachGroesse && a.e === b.e ? b.x.rang - a.x.rang : 0) || a.d - b.d);
     let ex = [], vor = i.ebenen.every(d => Z.nurFrei && d.src.some(s => QUELLEN[s].frei !== 'ja'));
     if (i.extra && !vor) { const x = extra(i, ref.ll); ex = (x.l || []).filter(o => !Z.nurFrei || QUELLEN[o.src].frei === 'ja'); if (!x.l && !x.err) laedt = true; if (x.err && !x.l) hin.push(x.err); }
     const g = el('section', 'gr i-' + i.id), h = el('h3', null, svg(i.icon, i.box || 24), i.name, el('span', 'num', l.length ? nf(l.length) : '')), ul = el('ul', 'liste'); g.append(h, ul);
@@ -311,7 +321,7 @@ function malChips() {
     if (!Z.gewaehlt.has(i.id)) continue;
     const an = !Z.aus.has(i.id), l = [...E.values()].filter(e => e.i === i && aktiv(e)), haupt = l.find(e => punkte(e) && !e.d.ohneListe), fern = an && l.length && l.every(e => !nah(e));
     const b = knopf('', 'chip i-' + i.id + (fern ? ' fern' : '') + (an && l.some(e => e.err) ? ' fehler' : ''), () => { Z.aus[an ? 'add' : 'delete'](i.id); anwenden(); }); b.setAttribute('aria-pressed', an);
-    b.append(svg(i.icon, i.box || 24), i.kurz); if (an && haupt && nah(haupt) && haupt.at) { const s = kasten(), t = Date.now(); let n = 0; for (const x of haupt.items.values()) { const p = wo(x, t); if (p && inBox(s, p[0], p[1])) n++; } b.append(el('b', 'num', nf(n))); b.title = nf(n) + ' ' + (n === 1 ? haupt.d.eins : haupt.d.viele) + ' im Bild'; }
+    b.append(svg(i.icon, i.box || 24), i.kurz); if (an && haupt && !haupt.d.ohneZahl && nah(haupt) && haupt.at) { const s = kasten(), t = Date.now(); let n = 0; for (const x of haupt.items.values()) { const p = !x.ruht && wo(x, t); if (p && inBox(s, p[0], p[1])) n++; } b.append(el('b', 'num', nf(n))); b.title = nf(n) + ' ' + (n === 1 ? haupt.d.eins : haupt.d.viele) + ' im Bild'; }
     c.append(b);
   }
   c.append(knopf(Z.gewaehlt.size ? '＋' : 'Interessen wählen', 'chip', () => oeffne('interessen'))); c.lastChild.setAttribute('aria-label', 'Interessen wählen'); c.scrollLeft = x0;
@@ -321,7 +331,7 @@ function zeigeStatus() {
   const und = a => a.length > 2 ? a.slice(0, 2).join(', ') + ' und mehr' : a.join(' und ');
   s.classList.toggle('err', !!(glKaputt || f.length)); s.hidden = false; s.replaceChildren();
   if (glKaputt) s.append(glKaputt);
-  else if (f.length) s.append(f.length === 1 ? f[0].d.name + ': ' + f[0].err : und(f.map(e => e.d.name)) + ' nicht erreichbar', knopf('Erneut', null, () => { for (const e of f) { e.pause = 0; lade(e, true); } }));
+  else if (f.length) s.append(f.length === 1 ? f[0].d.name + ': ' + f[0].err : und(f.map(e => e.d.name)) + ' nicht erreichbar', knopf('Erneut', null, () => { for (const e of f) { e.pause = 0; if (e.d.laden) lade(e, true); else { e.sicht = null; e.err = null; } } flaechen(); zeigeStatus(); }));
   else if (w.length) s.append('Lade ' + und(w.map(e => e.d.name)) + ' …');
   else if (fern.length) { const z = Math.min(...fern.map(e => e.d.zoom)); s.append(und(fern.map(e => e.d.viele)) + ' erst näher dran', knopf('Heranzoomen', null, () => map.setZoom(z))); }
   else { const a = l.filter(e => e.d.takt && e.d.takt < 60 && e.at).map(e => e.at); if (a.length) s.append('Live · Stand ' + hhmm(Math.max(...a))); else s.hidden = true; }

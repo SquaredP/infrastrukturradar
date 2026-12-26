@@ -6,6 +6,14 @@
 
 - Autobahnen werden direkt aus den Vektorkacheln gelesen, unabhängig von der Darstellung
 - Ersatzkarte von basemap.de für Browser ohne WebGL
+- Regenradar und Warnungen als ein Bild je Ausschnitt statt vieler Kacheln, mit zwei weiteren Versuchen bei Fehlern
+- Liegende Schiffe kleiner, in der Liste hinten und nicht mehr in der Zusammenfassung mitgezählt
+- Kürzere Zug-, Halte- und Schiffsnamen
+- Veröffentlichung hängt eine Versionskennung an alle Module
+
+### Behoben
+
+- Wartende Züge nannten als Standort den nächsten statt den aktuellen Halt
 
 ## [0.1.0] - 2026-12-26
 

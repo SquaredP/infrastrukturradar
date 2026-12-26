@@ -8,8 +8,8 @@ function art(t) {
   return n >= 60 && n < 70 ? 'Fahrgastschiff' : n >= 70 && n < 80 ? 'Frachtschiff' : n >= 80 && n < 90 ? 'Tankschiff' : n === 30 ? 'Fischereifahrzeug' : n === 36 ? 'Segelboot' : n === 37 ? 'Sportboot'
     : n === 55 ? 'Polizei' : n === 51 ? 'Rettungsfahrzeug' : (n >= 31 && n <= 35) || (n >= 50 && n < 60) ? 'Schlepper, Dienstfahrzeug' : 'Schiff';
 }
-/* AIS-Namen kommen in Großbuchstaben; Kürzel wie MS, TMS oder WSP bleiben groß */
-const schiffsname = n => title(String(n).trim()).replace(/^(Ms|Mts|Tms|Gms|Mv|Wsp|Msc|Sb|Kvb)(?= )/, x => x.toUpperCase());
+/* AIS-Namen kommen in Großbuchstaben; Kürzel ohne Vokal wie MS, TMS oder WSP bleiben groß */
+export const schiffsname = n => title(String(n).trim()).replace(/^[^aeiouyäöü\s]{2,4}(?= )/i, x => x.toUpperCase());
 const seit = v => typeof v === 'number' ? (v > 1e12 ? v : v * 1000) : Date.parse(v);
 
 export default {
@@ -23,7 +23,7 @@ export default {
           const g = f.geometry && f.geometry.coordinates, p = f.properties || {}; if (!g || !p.mmsi) return null;
           const v = num(p.sog) != null && p.sog < 102 ? p.sog * 0.514444 : null, k = num(p.cog) != null && p.cog < 360 ? p.cog : num(p.heading) != null && p.heading < 360 ? p.heading : null;
           const ts = seit(p.seen) || now, faehrt = v != null && v > 0.4, p0 = [g[1], g[0]], name = p.name ? schiffsname(p.name) : 'Schiff ' + p.mmsi, a = art(p.type);
-          return { id: String(p.mmsi), look: 'form', form: faehrt && k != null ? PFEIL : PUNKT, hdg: faehrt && k != null ? k : 0, groesse: 24, alt: now - ts > 1200000, lat: g[1], lon: g[0], ts, label: name, title: name,
+          return { id: String(p.mmsi), look: 'form', form: faehrt && k != null ? PFEIL : PUNKT, hdg: faehrt && k != null ? k : 0, groesse: faehrt ? 26 : 16, ruht: !faehrt, etikettAb: faehrt ? 11.5 : 14, alt: now - ts > 1200000, lat: g[1], lon: g[0], ts, label: name, title: name,
             pos: t => faehrt && k != null ? dest(p0, k, v * Math.min(60, Math.max(0, (t - ts) / 1000))) : p0,
             sub: a + ' · ' + (faehrt ? kmh(v) : 'liegt'), rang: faehrt ? 1 : 0,
             rows: () => [['Art', a], ['Tempo', v == null ? '–' : faehrt ? kmh(v) : 'liegt'], ['Kurs', faehrt && k != null ? compassLong(k) : null], ['Status', NAV[p.nav_status]], ['MMSI', String(p.mmsi)], ['Gemeldet', ago(ts)], ['Empfangen über', p.source]],
