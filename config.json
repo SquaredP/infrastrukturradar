@@ -1,0 +1,9 @@
+{
+  "_hinweis": "flugProxy: Vermittler des Flugradars (Cloudflare Worker). strom: Datenordner des Stromradars auf GitHub Pages. Beide lassen sich auf eigene Adressen umstellen.",
+  "flugProxy": "https://flugradar-proxy.patrick-prodoehl-github.workers.dev",
+  "strom": "https://squaredp.github.io/stromradar/data/",
+  "karteHell": "https://tiles.openfreemap.org/styles/positron",
+  "karteDunkel": "https://tiles.openfreemap.org/styles/dark",
+  "repo": "https://github.com/SquaredP/infrastrukturradar",
+  "start": { "name": "Mannheim", "lat": 49.4875, "lon": 8.466, "zoom": 10.5 }
+}

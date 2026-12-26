@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181b" media="(prefers-color-scheme: dark)">
+<meta name="app-version" content="0.1.0">
+<meta name="description" content="Was passiert gerade um dich herum? Flugzeuge, Schiffe, Züge, Straßen, Strom, Wetter und Satelliten auf einer Karte.">
+<title>Infrastrukturradar</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Transitous und OpenRailwayMap verlangen einen Referer; es geht nur die Adresse der Seite ohne Pfad mit. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://tiles.openseamap.org https://tiles.openrailwaymap.org https://maps.dwd.de; connect-src 'self' https://tiles.openfreemap.org https://*.workers.dev https://ais.openwaters.io https://www.pegelonline.wsv.de https://api.transitous.org https://verkehr.autobahn.de https://squaredp.github.io https://api.brightsky.dev https://earthquake.usgs.gov https://celestrak.org https://nominatim.openstreetmap.org; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div class="bar">
+      <div class="stwrap"><button class="station" id="ortBtn" type="button"><small>Mein Ort</small><b id="ortName">wählen</b></button><button class="stx" id="ortWeg" type="button" aria-label="Mein Ort zurücksetzen" hidden>×</button></div>
+      <button class="icon" id="locBtn" type="button" aria-label="Karte auf meinen Standort zentrieren"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Interessen ein- und ausblenden"></div>
+    <div class="status num" id="status" role="status" hidden></div>
+    <div class="track" id="track" hidden><button class="tbtn" id="trackAuf" type="button"></button><button class="tstop" id="trackStop" type="button" aria-label="Verfolgung beenden">×</button></div>
+  </div>
+  <div id="map" aria-label="Karte"></div>
+  <section class="sheet" id="sheet" hidden data-snap="half" aria-labelledby="shTitle">
+    <button class="grab" id="shGrab" type="button" aria-label="Blatt größer oder kleiner machen"><span></span></button>
+    <header><span class="mark" id="shMark" hidden></span><h2 id="shTitle"></h2><button class="x" id="shClose" type="button">Schließen</button></header>
+    <div class="body" id="shBody"></div>
+  </section>
+  <nav aria-label="Bereiche">
+    <button type="button" data-tab="karte" aria-current="true">Karte</button>
+    <button type="button" data-tab="umkreis">Um mich herum</button>
+    <button type="button" data-tab="interessen">Interessen</button>
+  </nav>
+</div>
+<div id="start" hidden></div>
+<noscript>Diese Seite braucht JavaScript.</noscript>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
