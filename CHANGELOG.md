@@ -13,6 +13,7 @@
 
 ### Behoben
 
+- Punkte verdeckten Beschriftungen
 - Wartende Züge nannten als Standort den nächsten statt den aktuellen Halt
 
 ## [0.1.0] - 2026-12-26

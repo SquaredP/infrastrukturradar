@@ -175,12 +175,14 @@ function entwirre() { cancelAnimationFrame(wirr); wirr = requestAnimationFrame((
     const w = m.getElement() && m.getElement().firstElementChild; if (!w) continue;
     const sel = Z.sel && Z.sel.e === e && Z.sel.id === id; w.classList.toggle('sel', !!sel);
     const p = map.latLngToContainerPoint(m.getLatLng()), n = String(m.x.label || '').length, pille = m.x.look === 'pille', b = pille ? 18 + 7.2 * n + (m.x.neben ? 22 : 0) : Math.min(170, 12 + 6.6 * n);
-    l.push({ w, x: pille ? p.x : p.x + 16 + b / 2, y: p.y, w0: b, h: pille ? 25 : 20, r: (sel ? 1e6 : 0) + (e.d.vorrang || 0) * 1000 + Math.min(999, m.x.rang || 0), an: sel || z >= (m.x.etikettAb ?? e.d.etikettAb ?? 10) });
+    l.push({ w, m, v: (e.d.vorrang || 0) * 1000, x: pille ? p.x : p.x + 16 + b / 2, y: p.y, w0: b, h: pille ? 25 : 20, r: (sel ? 1e6 : 0) + (e.d.vorrang || 0) * 1000 + Math.min(999, m.x.rang || 0), an: sel || z >= (m.x.etikettAb ?? e.d.etikettAb ?? 10) });
   }
   l.sort((a, b) => b.r - a.r);
   const an = l.filter(x => x.an), ok = declutter(an.map(x => ({ x: x.x, y: x.y, w: x.w0, h: x.h })));
   for (const x of l) if (!x.an) x.w.classList.add('stumm');
   an.forEach((x, i) => x.w.classList.toggle('stumm', !ok[i]));
+  /* Lesbare Beschriftungen liegen über den Punkten */
+  for (const x of l) { const o = x.v + (x.w.classList.contains('stumm') ? 0 : 20000); if (x.m.options.zIndexOffset !== o) x.m.setZIndexOffset(o); }
 }); }
 /* Sekundentakt: bewegliche Objekte fortschreiben */
 function takt() {
