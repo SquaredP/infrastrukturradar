@@ -42,6 +42,16 @@ jobs:
           cp -r index.html app.css config.json js vendor data *.md LICENSE _site/
           cp favicon.svg favicon-32.png icon-512.png apple-touch-icon.png _site/
 
+      # GitHub Pages lässt Browser Dateien 10 Minuten behalten. Mit der Kennung lädt jede neue Fassung
+      # alle Module gemeinsam neu, statt alte und neue zu mischen.
+      - name: Versionskennung anhängen
+        run: |
+          v="${GITHUB_SHA::8}"
+          sed -i -E "s#(from |import\()'(\.[^']+\.m?js)'#\1'\2?v=$v'#g" _site/js/*.js _site/js/interessen/*.js
+          sed -i -E "s#(src|href)=\"((js/|vendor/|app)[^\"]+\.(js|css))\"#\1=\"\2?v=$v\"#g" _site/index.html
+          sed -i "s#getJSON('config.json')#getJSON('config.json?v=$v')#" _site/js/app.js
+          grep -c "?v=$v" _site/index.html _site/js/app.js
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
