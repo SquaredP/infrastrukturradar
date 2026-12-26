@@ -7,6 +7,7 @@
 export const QUELLEN = {
   karte: { n: 'OpenFreeMap', kurz: 'OpenFreeMap © OpenMapTiles © OpenStreetMap', url: 'https://openfreemap.org', was: 'Grundkarte', lic: 'ODbL (Daten)', licUrl: 'https://www.openstreetmap.org/copyright', frei: 'ja',
     pflicht: 'OpenFreeMap © OpenMapTiles, © OpenStreetMap-Mitwirkende', note: 'Ohne Schlüssel und ohne Abruflimit. Dienst ohne Verfügbarkeitszusage.' },
+  basemapde: { n: 'basemap.de (BKG)', kurz: '© GeoBasis-DE / BKG 2026 CC BY 4.0', url: 'https://basemap.de', was: 'Ersatzkarte ohne WebGL', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', frei: 'ja', pflicht: '© GeoBasis-DE / BKG (2026) CC BY 4.0', note: 'Nur in Browsern ohne WebGL, nur Deutschland.' },
   adsb: { n: 'adsb.lol', kurz: 'adsb.lol', url: 'https://adsb.lol', was: 'Flugzeugpositionen', lic: 'ODbL 1.0', licUrl: 'https://opendatacommons.org/licenses/odbl/1-0/', frei: 'ja',
     pflicht: 'Flugdaten: adsb.lol (ODbL), bei Ausfall airplanes.live', note: 'Künftig eventuell mit Schlüssel. Der Vermittler weicht bei Ausfall auf airplanes.live aus; das ist nur nicht-kommerziell erlaubt und müsste für eine kommerzielle App raus.' },
   ourairports: { n: 'OurAirports', kurz: 'OurAirports', url: 'https://ourairports.com/data/', was: 'Flughäfen', lic: 'gemeinfrei', licUrl: 'https://ourairports.com/data/', frei: 'ja', pflicht: 'Flughäfen: OurAirports' },

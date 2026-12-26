@@ -34,10 +34,10 @@ Flugzeuge und Schiffe senden ihre Position selbst (ADS-B, AIS); wo kein Empfäng
 - Statische Seite aus JavaScript-Modulen, kein Build-Schritt, kein eigener Server.
 - `js/app.js`: Karte, Laden, Marken, Blatt. `js/util.js`: Rechenfunktionen. `js/quellen.js`: Quellenverzeichnis; daraus entstehen Kartenangaben, Blatt und Lizenzseite.
 - `js/interessen/*.js`: ein Modul je Interesse. **Neues Interesse:** Datei mit `id`, `name`, `icon` und `ebenen` anlegen, Quelle in `js/quellen.js` eintragen, in `js/app.js` importieren, Farbe in `app.css` ergänzen und die Adresse in der Content-Security-Policy in `index.html` freigeben. Eine Ebene liefert über `laden()` eine Liste einheitlicher Objekte oder nennt eine Kachel- oder WMS-Adresse.
-- Karte: [Leaflet](https://leafletjs.com) für Ebenen und Bedienung, [MapLibre GL JS](https://maplibre.org) für die Vektor-Grundkarte. Welche Autobahnen im Bild sind, liest die Seite aus den Straßenschildern der Grundkarte.
+- Karte: [Leaflet](https://leafletjs.com) für Ebenen und Bedienung, [MapLibre GL JS](https://maplibre.org) für die Vektor-Grundkarte. Browser ohne WebGL bekommen fertige Kartenbilder von basemap.de (nur Deutschland). Welche Autobahnen im Bild sind, liest die Seite aus den Straßennummern der OpenFreeMap-Kacheln.
 - `config.json`: Adressen des Flugradar-Vermittlers und der Stromradar-Daten. Beide Projekte müssen dafür online bleiben; der Vermittler lässt nur Seiten unter `squaredp.github.io` zu.
 - `data/flughaefen.json`: Flughäfen in Europa, neu erzeugen mit `node tools/flughaefen.mjs`.
-- `vendor/`: Leaflet, MapLibre GL JS, satellite.js, Schrift Barlow, jeweils mit Lizenz. Keine Anfragen an fremde Skript- oder Schriftserver.
+- `vendor/`: Leaflet, MapLibre GL JS, vector-tile, satellite.js, Schrift Barlow, jeweils mit Lizenz. Keine Anfragen an fremde Skript- oder Schriftserver.
 
 Es wird nur der sichtbare Ausschnitt geladen und nur, solange die Seite sichtbar ist. Bei Fehlern wartet die Seite von Mal zu Mal länger.
 

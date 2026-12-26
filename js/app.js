@@ -42,6 +42,9 @@ map.createPane('linien').style.zIndex = 380;
 const leinwand = L.canvas({ pane: 'linien', padding: .3, tolerance: 8 });
 const spurLayer = L.layerGroup().addTo(map);
 let gl = null, glKaputt = null;
+let ersatz = false;
+/* Ohne WebGL: fertige Kartenbilder von basemap.de (nur Deutschland) */
+function ersatzkarte() { ersatz = true; L.tileLayer(cfg.karteOhneWebGL, { pane: 'basis', maxZoom: 18, className: 'ersatz' }).on('load', () => { glKaputt = null; zeigeStatus(); }).on('tileerror', () => { glKaputt = 'Grundkarte nicht erreichbar'; zeigeStatus(); }).addTo(map); angaben(); }
 async function grundkarte() {
   try {
     const m = await import('../vendor/maplibre/maplibre-gl.mjs'); window.maplibregl = m.default || m;
@@ -55,23 +58,24 @@ async function grundkarte() {
     gl.on('error', e => { if (e && e.error && !gl.isStyleLoaded() && !glKaputt) { glKaputt = 'Grundkarte nicht erreichbar'; zeigeStatus(); } });
     gl.on('load', () => { glKaputt = null; zeigeStatus(); });
     DUNKEL.addEventListener('change', () => gl.setStyle(DUNKEL.matches ? cfg.karteDunkel : cfg.karteHell));
-  } catch (e) { glKaputt = 'Grundkarte braucht WebGL, das dieser Browser nicht bietet'; zeigeStatus(); }
+  } catch (e) { ersatzkarte(); }
 }
-/* Autobahnen im Bild, die nächste zuerst: aus den Straßenschildern der Grundkarte gelesen */
-async function autobahnen() {
-  const bis = Date.now() + 10000;
-  while (Date.now() < bis && !(gl && gl.isStyleLoaded() && gl.areTilesLoaded())) await new Promise(r => setTimeout(r, 200));
-  if (!gl || !gl.isStyleLoaded()) throw new Error('wartet auf die Grundkarte');
-  const m = new Map(), c = map.getCenter(), quelle = Object.keys(gl.getStyle().sources).find(s => gl.getStyle().sources[s].type === 'vector');
-  if (!quelle) return [];
-  for (const f of gl.querySourceFeatures(quelle, { sourceLayer: 'transportation_name' })) {
-    for (const r of String(f.properties.ref || '').split(/[;/]/)) {
-      const n = r.trim().match(/^A\s?(\d{1,3})$/); if (!n) continue;
-      const g = f.geometry, l = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
-      for (const p of l.flat()) { const d = dist([c.lat, c.lng], [p[1], p[0]]), k = 'A' + n[1]; if (!m.has(k) || d < m.get(k)) m.set(k, d); }
-    }
-  }
-  return [...m].sort((a, b) => a[1] - b[1]).map(x => x[0]);
+/* Autobahnen im Bild, die nächste zuerst: aus den Straßennummern der OpenFreeMap-Kacheln gelesen (unabhängig von der Darstellung) */
+let kachelUrl = null; const refs = new Map();
+async function autobahnen(b, signal) {
+  if (!kachelUrl) kachelUrl = (await getJSON(cfg.kacheln, { signal })).tiles[0];
+  const z = 9, n = 2 ** z, sx = lo => Math.floor((lo + 180) / 360 * n), sy = la => Math.floor((1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n), l = [];
+  for (let x = sx(b.w); x <= sx(b.e); x++) for (let y = sy(b.n); y <= sy(b.s); y++) l.push([x, y]);
+  const { VectorTile, PbfReader } = await import('../vendor/vector-tile/vector-tile.mjs'), m = new Map(), c = map.getCenter();
+  const lies = async ([x, y]) => {
+    const k = x + '/' + y; if (refs.has(k)) return refs.get(k);
+    const r = await fetch(kachelUrl.replace('{z}', z).replace('{x}', x).replace('{y}', y), { signal }); if (!r.ok) throw new Error('Straßennetz nicht erreichbar');
+    const o = [], t = new VectorTile(new PbfReader(new Uint8Array(await r.arrayBuffer()))).layers.transportation_name;
+    for (let i = 0; t && i < t.length; i++) { const f = t.feature(i), ns = String(f.properties.ref || '').split(/[;/]/).map(q => q.trim().match(/^A\s?(\d{1,3})$/)).filter(Boolean); if (ns.length) { const g = f.toGeoJSON(x, y, z).geometry, p = g.type === 'LineString' ? g.coordinates : g.type === 'MultiLineString' ? g.coordinates.flat() : []; for (const q of ns) o.push(['A' + q[1], p]); } }
+    refs.set(k, o); return o;
+  };
+  for (const t of await Promise.all(l.slice(0, 12).map(lies))) for (const [k, p] of t) for (const [lo, la] of p) if (inBox(b, la, lo)) { const d = dist([c.lat, c.lng], [la, lo]); if (!(d >= m.get(k))) m.set(k, d); }
+  return [...m].sort((p, q) => p[1] - q[1]).map(x => x[0]);
 }
 
 /* ---------- Laden ---------- */
@@ -324,7 +328,7 @@ function zeigeStatus() {
 }
 /* Pflichtangaben: immer nur für das, was gerade zu sehen ist */
 function angaben() {
-  const s = new Set(['karte']); for (const e of E.values()) if (aktiv(e) && nah(e)) e.d.src.forEach(x => s.add(x));
+  const s = new Set([ersatz ? 'basemapde' : 'karte']); for (const e of E.values()) if (aktiv(e) && nah(e)) e.d.src.forEach(x => s.add(x));
   for (const k of Object.keys(attr._attributions)) attr.removeAttribution(k);
   for (const k of s) { const q = QUELLEN[k]; if (!q.kurz) continue; const a = document.createElement('a'); a.href = q.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = q.kurz; attr.addAttribution(a.outerHTML); }
 }

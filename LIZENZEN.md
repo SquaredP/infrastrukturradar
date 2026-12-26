@@ -13,6 +13,7 @@ Stand: 26.12.2026. Grundlage sind die verlinkten Seiten der Anbieter. Das ist ei
 | Quelle | Wofür | Lizenz oder Bedingung | Kostenlos, werbefrei, Open Source | Mit Einnahmen |
 |---|---|---|---|---|
 | [OpenFreeMap](https://openfreemap.org/tos/) | Grundkarte | Daten ODbL, kein Schlüssel, kein Abruflimit | ja | ja |
+| [basemap.de](https://sgx.geodatenzentrum.de/public/gdz/lizenz/deu/nutzungsbedingungen_basemapde.pdf) | Ersatzkarte ohne WebGL | CC BY 4.0, Quellenvermerk Pflicht | ja | ja |
 | [adsb.lol](https://github.com/adsblol/api) | Flugzeuge | ODbL; Schlüssel künftig möglich | ja | ja, aber ohne den Ausweichweg airplanes.live im Vermittler |
 | [airplanes.live](https://airplanes.live/api-guide) | Ausweichweg im Vermittler | nur nicht-kommerziell, 1 Abfrage pro Sekunde | ja | nein |
 | [OurAirports](https://ourairports.com/data/) | Flughäfen | gemeinfrei | ja | ja |

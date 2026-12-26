@@ -3,9 +3,9 @@ import { getJSON, pool, inBox, el } from '../util.js';
 const API = 'https://verkehr.autobahn.de/o/autobahn/';
 const ICON = 'M8.300 3H11v3.500h2V3h2.700L21 21h-8v-4.500h-2V21H3zM11 9v4.500h2V9z';
 const cache = new Map();
-/* Welche Autobahnen liegen im Bild? Das steht schon in der Grundkarte, deshalb braucht es dafür keine eigene Abfrage. */
+/* Welche Autobahnen liegen im Bild? Das steht in den Kacheln der Grundkarte, deshalb braucht es dafür keinen eigenen Dienst. */
 async function strassen(c) {
-  const alle = await c.autobahnen();
+  const alle = await c.autobahnen(c.b, c.signal);
   return alle.slice(0, 8);
 }
 async function dienst(c, art) {

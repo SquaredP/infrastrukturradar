@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Geändert
+
+- Autobahnen werden direkt aus den Vektorkacheln gelesen, unabhängig von der Darstellung
+- Ersatzkarte von basemap.de für Browser ohne WebGL
+
 ## [0.1.0] - 2026-12-26
 
 ### Hinzugefügt
